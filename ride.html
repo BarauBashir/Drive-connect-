@@ -1,0 +1,1009 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang=”en”>
+<head>
+<meta charset=”UTF-8” />
+<meta name=”viewport” content=”width=device-width, initial-scale=1” />
+<title>NaijaMove – Mobility & Logistics App</title>
+<style>
+  /* Reset & base */
+  *, *::before, *::after {
+    Box-sizing: border-box;
+  }
+  Html, body {
+    Margin: 0; padding: 0; height: 100%;
+    Font-family: ‘Segoe UI’, Tahoma, Geneva, Verdana, sans-serif;
+    Background: linear-gradient(135deg, #4a90e2, #50e3c2);
+    Color: #333;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  Body {
+    Display: flex;
+    Flex-direction: column;
+    Min-height: 100vh;
+  }
+  #app {
+    Flex: 1 0 auto;
+    Background: #fff;
+    Margin: 1rem auto 2rem auto;
+    Width: 95%;
+    Max-width: 480px;
+    Border-radius: 16px;
+    Box-shadow:
+      0 4px 6px rgba(0,0,0,0.2),
+      0 1px 3px rgba(0,0,0,0.1);
+    Overflow: hidden;
+    Display: flex;
+    Flex-direction: column;
+  }
+  Header {
+    Background: #4a90e2;
+    Padding: 1rem 1.5rem;
+    Color: white;
+    Text-align: center;
+    Font-weight: 700;
+    Font-size: 1.4rem;
+    Position: relative;
+  }
+  Header .lang-switch {
+    Position: absolute;
+    Top: 1rem;
+    Right: 1rem;
+    Background: rgba(255 255 255 / 0.15);
+    Border-radius: 5px;
+    Border: none;
+    Color: white;
+    Font-weight: 600;
+    Padding: 0.15rem 0.6rem;
+    Cursor: pointer;
+    User-select: none;
+    Font-size: 0.875rem;
+  }
+  Main {
+    Flex: 1;
+    Padding: 1rem 1.5rem;
+    Overflow-y: auto;
+  }
+  /* Login Screen */
+  #login-screen, #booking-screen, #ride-screen, #wallet-screen, #dispatch-screen {
+    Display: none;
+    Flex-direction: column;
+  }
+  #login-screen.active, #booking-screen.active, #ride-screen.active, #wallet-screen.active, #dispatch-screen.active {
+    Display: flex;
+  }
+  H2 {
+    Margin-top: 0;
+    Font-weight: 700;
+    Color: #222;
+  }
+  Label {
+    Margin-top: 1rem;
+    Font-weight: 600;
+  }
+  Input[type=”text”], input[type=”password”], select {
+    Margin-top: 0.3rem;
+    Padding: 0.5rem 0.75rem;
+    Font-size: 1rem;
+    Border: 2px solid #4a90e2;
+    Border-radius: 8px;
+    Width: 100%;
+    Outline-offset: 2px;
+    Transition: border-color 0.3s ease;
+  }
+  Input[type=”text”]:focus, input[type=”password”]:focus, select:focus {
+    Border-color: #50e3c2;
+  }
+  Button {
+    Margin-top: 1.5rem;
+    Padding: 0.8rem 1.1rem;
+    Font-size: 1.1rem;
+    Font-weight: 700;
+    Border: none;
+    Border-radius: 10px;
+    Cursor: pointer;
+    Background: #4a90e2;
+    Color: white;
+    Box-shadow: 0 6px #3477c8;
+    Transition: background 0.3s ease;
+  }
+  Button:active {
+    Box-shadow: 0 2px #3477c8;
+    Transform: translateY(2px);
+  }
+  Button:disabled {
+    Background: #999;
+    Cursor: not-allowed;
+    Box-shadow: none;
+  }
+  Nav {
+    Background: #50e3c2;
+    Color: white;
+    Display: flex;
+    Justify-content: space-evenly;
+    Padding: 0.8rem 0;
+    Border-radius: 0 0 16px 16px;
+    Flex-shrink: 0;
+  }
+  Nav button {
+    Background: transparent;
+    Box-shadow: none;
+    Color: white;
+    Font-weight: 600;
+    Font-size: 1rem;
+    Padding: 0;
+    Border-radius: 0;
+  }
+  Nav button.active {
+    Border-bottom: 3px solid white;
+    Font-weight: 700;
+  }
+  .alert {
+    Margin-top: 1rem;
+    Background: #fdecea;
+    Color: #b33a3a;
+    Border-radius: 8px;
+    Padding: 1rem;
+    Font-weight: 600;
+  }
+  .info {
+    Margin-top: 0.8rem;
+    Background: #d9f3e6;
+    Color: #207246;
+    Border-radius: 8px;
+    Padding: 1rem;
+    Font-weight: 600;
+  }
+  /* Vehicle selection cards */
+  .vehicle-options {
+    Display: flex;
+    Margin-top: 1rem;
+    Gap: 0.8rem;
+    Justify-content: space-around;
+    Flex-wrap: wrap;
+  }
+  .vehicle-card {
+    Border: 2px solid #4a90e2;
+    Border-radius: 12px;
+    Padding: 0.8rem;
+    Flex: 1 0 28%;
+    Text-align: center;
+    Cursor: pointer;
+    Transition: background 0.3s ease, border-color 0.3s ease;
+    User-select: none;
+  }
+  .vehicle-card.selected {
+    Background: #4a90e2;
+    Border-color: #50e3c2;
+    Color: white;
+  }
+  .vehicle-card img {
+    Width: 48px;
+    Height: 48px;
+    Object-fit: contain;
+    Margin-bottom: 0.5rem;
+  }
+  /* Ride screen */
+  #map {
+    Width: 100%;
+    Height: 200px;
+    Background: #ddd url(‘https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Map_marker.svg/120px-Map_marker.svg.png’) no-repeat center center / 48px 48px;
+    Border-radius: 12px;
+    Margin-top: 1rem;
+  }
+  .ride-status {
+    Margin-top: 1rem;
+    Font-weight: 700;
+    Font-size: 1.1rem;
+    Text-align: center;
+  }
+  #sos-button {
+    Background: #b33a3a;
+    Border-radius: 12px;
+    Padding: 0.7rem;
+    Color: white;
+    Font-weight: 700;
+    Margin: 1rem auto 0 auto;
+    Text-align: center;
+    Cursor: pointer;
+    User-select: none;
+    Max-width: 150px;
+    Box-shadow: 0 6px #7c2525;
+  }
+  #sos-button:active {
+    Box-shadow: 0 2px #7c2525;
+    Transform: translateY(2px);
+  }
+  /* Wallet */
+  .wallet-balance {
+    Font-size: 1.5rem;
+    Font-weight: 800;
+    Color: #4a90e2;
+    Margin-top: 1rem;
+    Text-align: center;
+  }
+  .wallet-actions {
+    Margin-top: 1.5rem;
+    Display: flex;
+    Gap: 1rem;
+    Justify-content: center;
+    Flex-wrap: wrap;
+  }
+  .wallet-actions button {
+    Flex: 1 0 40%;
+    Background: #50e3c2;
+    Box-shadow: 0 6px #3ab59d;
+    Color: white;
+  }
+  /* Dispatch */
+  .dispatch-info {
+    Font-weight: 600;
+    Margin: 1rem 0;
+  }
+  /* Footer for app */
+  Footer {
+    Text-align: center;
+    Padding: 0.5rem;
+    Font-size: 0.8rem;
+    Color: #222;
+    User-select: none;
+  }
+  /* Modal */
+  #modal {
+    Position: fixed;
+    z-index: 9999;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  #modal.active {
+    Display: flex;
+  }
+  #modal .modal-content {
+    Background: white;
+    Border-radius: 12px;
+    Max-width: 400px;
+    Width: 100%;
+    Padding: 1.5rem;
+    Text-align: center;
+    Box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+  }
+  #modal button.close-btn {
+    Margin-top: 1.5rem;
+    Background: #4a90e2;
+    Box-shadow: 0 6px #3477c8;
+  }
+  /* Responsive */
+  @media (max-width: 400px) {
+    .vehicle-card {
+      Flex: 1 0 45%;
+    }
+    .wallet-actions button {
+      Flex: 1 0 100%;
+    }
+  }
+</style>
+</head>
+<body>
+<div id=”app” role=”main” aria-live=”polite” aria-label=”NaijaMove Application”>
+  <header>
+    NaijaMove
+    <button id=”lang-switch” class=”lang-switch” aria-label=”Switch Language”>HA</button>
+  </header>
+  <main>
+    <!—Login Screen 
+    <section id=”login-screen” class=”active” aria-label=”Login Screen”>
+      <h2 data-i18n=”login_title”>Welcome to NaijaMove</h2>
+      <label for=”user-type” data-i18n=”login_usertype_label”>I am a:</label>
+      <select id=”user-type” aria-required=”true” aria-describedby=”user-type-desc” autofocus>
+        <option value=”” data-i18n=”login_usertype_select”>Select user type</option>
+        <option value=”passenger” data-i18n=”login_user_passenger”>Passenger</option>
+        <option value=”driver” data-i18n=”login_user_driver”>Driver</option>
+        <option value=”office” data-i18n=”login_user_office”>Office Staff</option>
+      </select>
+      <div id=”user-type-desc” class=”visually-hidden”>Choose if you are a passenger, driver, or office staff.</div>
+
+      <label for=”username” data-i18n=”login_username_label”>Username</label>
+      <input type=”text” id=”username” autocomplete=”username” placeholder=”e.g. JohnDoe” aria-required=”true” />
+
+      <label for=”password” data-i18n=”login_password_label”>Password</label>
+      <input type=”password” id=”password” autocomplete=”current-password” placeholder=”••••••••” aria-required=”true” />
+
+      <button id=”login-btn” aria-label=”Login Button” disabled data-i18n=”login_button”>Login</button>
+      <div id=”login-alert” role=”alert” class=”alert” aria-live=”assertive” style=”display:none;”></div>
+    </section>
+
+    <!—Booking Screen 
+    <section id=”booking-screen” aria-label=”Booking Screen”>
+      <h2 data-i18n=”booking_title”>Book a Ride</h2>
+
+      <label data-i18n=”booking_select_vehicle”>Select Vehicle Type:</label>
+      <div class=”vehicle-options” role=”radiogroup” aria-live=”polite” aria-label=”Vehicle Options”>
+        <div tabindex=”0” role=”radio” aria-checked=”false” class=”vehicle-card” data-vehicle=”car” aria-label=”Car”>
+          <img src=https://cdn-icons-png.flaticon.com/512/743/743922.png alt=”” aria-hidden=”true” />
+          <div data-i18n=”vehicle_car”>Car</div>
+        </div>
+        <div tabindex=”0” role=”radio” aria-checked=”false” class=”vehicle-card” data-vehicle=”tricycle” aria-label=”Tricycle”>
+          <img src=https://cdn-icons-png.flaticon.com/512/67/67910.png alt=”” aria-hidden=”true” />
+          <div data-i18n=”vehicle_tricycle”>Tricycle</div>
+        </div>
+        <div tabindex=”0” role=”radio” aria-checked=”false” class=”vehicle-card” data-vehicle=”bike” aria-label=”Motorcycle”>
+          <img src=https://cdn-icons-png.flaticon.com/512/2311/2311807.png alt=”” aria-hidden=”true” />
+          <div data-i18n=”vehicle_bike”>Motorcycle</div>
+        </div>
+      </div>
+
+      <label for=”pickup” data-i18n=”booking_pickup_label”>Pickup Location</label>
+      <input type=”text” id=”pickup” placeholder=”” aria-required=”true” autocomplete=”off” />
+
+      <label for=”destination” data-i18n=”booking_destination_label”>Destination</label>
+      <input type=”text” id=”destination” placeholder=”” aria-required=”true” autocomplete=”off” />
+
+      <button id=”book-ride-btn” disabled data-i18n=”booking_button”>Book Ride</button>
+
+      <button id=”go-wallet-btn” style=”margin-top:2rem;” data-i18n=”booking_wallet_button”>My Wallet</button>
+    </section>
+
+    <!—Ride Active Screen 
+    <section id=”ride-screen” aria-label=”Active Ride Screen”>
+      <h2 data-i18n=”ride_title”>Your Ride</h2>
+      <div id=”map” aria-label=”Map with Ride Location”></div>
+      <div class=”ride-status” id=”ride-status” data-i18n=”ride_status_waiting”>Waiting for driver confirmation...</div>
+      <button id=”sos-button” aria-label=”Emergency SOS Button” data-i18n=”sos_button”>SOS</button>
+      <button id=”end-ride-btn” style=”margin-top:1rem; background:#b33a3a; box-shadow:0 6px #7c2525;” data-i18n=”ride_end_button”>End Ride</button>
+    </section>
+
+    <!—Wallet Screen 
+    <section id=”wallet-screen” aria-label=”Wallet Screen”>
+      <h2 data-i18n=”wallet_title”>Wallet</h2>
+      <div class=”wallet-balance” aria-live=”polite” id=”wallet-balance”>₦0.00</div>
+      <div class=”wallet-actions”>
+        <button id=”wallet-topup-btn” data-i18n=”wallet_topup_button”>Top Up</button>
+        <button id=”wallet-pay-btn” data-i18n=”wallet_pay_button”>Pay for Ride</button>
+      </div>
+      <button id=”wallet-back-btn” style=”margin-top:2rem;” data-i18n=”wallet_back_button”>Back to Booking</button>
+    </section>
+
+    <!—Dispatch Screen (for office staff) 
+    <section id=”dispatch-screen” aria-label=”Dispatch Management Screen”>
+      <h2 data-i18n=”dispatch_title”>Dispatch Office</h2>
+      <p class=”dispatch-info” data-i18n=”dispatch_info”>Manage goods dispatch and deliveries here.</p>
+
+      <label for=”goods-desc” data-i18n=”dispatch_goods_label”>Goods Description</label>
+      <input type=”text” id=”goods-desc” placeholder=”” aria-required=”true” autocomplete=”off” />
+
+      <label for=”recipient” data-i18n=”dispatch_recipient_label”>Recipient Name</label>
+      <input type=”text” id=”recipient” placeholder=”” aria-required=”true” autocomplete=”off” />
+
+      <label for=”delivery-vehicle” data-i18n=”dispatch_vehicle_label”>Select Vehicle</label>
+      <select id=”delivery-vehicle” aria-required=”true”>
+        <option value=”” data-i18n=”dispatch_vehicle_select”>Select vehicle</option>
+        <option value=”car” data-i18n=”vehicle_car”>Car</option>
+        <option value=”tricycle” data-i18n=”vehicle_tricycle”>Tricycle</option>
+        <option value=”bike” data-i18n=”vehicle_bike”>Motorcycle</option>
+      </select>
+
+      <button id=”dispatch-send-btn” data-i18n=”dispatch_send_button”>Dispatch Goods</button>
+      <div id=”dispatch-result” role=”alert” aria-live=”assertive” class=”info” style=”display:none;”></div>
+      <button id=”dispatch-back-btn” style=”margin-top:2rem;” data-i18n=”dispatch_back_button”>Back to Login</button>
+    </section>
+  </main>
+
+  <nav aria-label=”Main Navigation”>
+    <button id=”nav-book” class=”active” aria-current=”page” aria-label=”Booking Screen”>Book</button>
+    <button id=”nav-wallet” aria-label=”Wallet Screen”>Wallet</button>
+    <button id=”nav-ride” aria-label=”Active Ride Screen”>Ride</button>
+  </nav>
+  <footer>
+    &copy; 2024 NaijaMove.
+  </footer>
+</div>
+
+<!—Modal for messages 
+<div id=”modal” role=”dialog” aria-modal=”true” aria-labelledby=”modal-title” tabindex=”-1”>
+  <div class=”modal-content” tabindex=”0”>
+    <h3 id=”modal-title”></h3>
+    <p id=”modal-message”></p>
+    <button class=”close-btn” aria-label=”Close modal”>Close</button>
+  </div>
+</div>
+
+<script>
+  (() => {
+    Const i18nStrings = {
+      En: {
+        Login_title: “Welcome to NaijaMove”,
+        Login_usertype_label: “I am a:”,
+        Login_usertype_select: “Select user type”,
+        Login_user_passenger: “Passenger”,
+        Login_user_driver: “Driver”,
+        Login_user_office: “Office Staff”,
+        Login_username_label: “Username”,
+        Login_password_label: “Password”,
+        Login_button: “Login”,
+        Booking_title: “Book a Ride”,
+        Booking_select_vehicle: “Select Vehicle Type:”,
+        Vehicle_car: “Car”,
+        Vehicle_tricycle: “Tricycle”,
+        Vehicle_bike: “Motorcycle”,
+        Booking_pickup_label: “Pickup Location”,
+        Booking_destination_label: “Destination”,
+        Booking_button: “Book Ride”,
+        Booking_wallet_button: “My Wallet”,
+        Ride_title: “Your Ride”,
+        Ride_status_waiting: “Waiting for driver confirmation...”,
+        Ride_status_ongoing: “Ride ongoing”,
+        Sos_button: “SOS”,
+        Ride_end_button: “End Ride”,
+        Wallet_title: “Wallet”,
+        Wallet_topup_button: “Top Up”,
+        Wallet_pay_button: “Pay for Ride”,
+        Wallet_back_button: “Back to Booking”,
+        Dispatch_title: “Dispatch Office”,
+        Dispatch_info: “Manage goods dispatch and deliveries here.”,
+        Dispatch_goods_label: “Goods Description”,
+        Dispatch_recipient_label: “Recipient Name”,
+        Dispatch_vehicle_label: “Select Vehicle”,
+        Dispatch_vehicle_select: “Select vehicle”,
+        Dispatch_send_button: “Dispatch Goods”,
+        Dispatch_back_button: “Back to Login”,
+      },
+      Ha: {
+        Login_title: “Maraba da NaijaMove”,
+        Login_usertype_label: “Ni ne:”,
+        Login_usertype_select: “Zaɓi nau’in mai amfani”,
+        Login_user_passenger: “Fasinja”,
+        Login_user_driver: “Direba”,
+        Login_user_office: “Ma’aikacin Ofishin”,
+        Login_username_label: “Sunan Mai Amfani”,
+        Login_password_label: “Kalmar Sirri”,
+        Login_button: “Shiga”,
+        Booking_title: “Yi Ajiyar Mota”,
+        Booking_select_vehicle: “Zaɓi Nau’in Mota:”,
+        Vehicle_car: “Mota”,
+        Vehicle_tricycle: “Keke Uku”,
+        Vehicle_bike: “Babur”,
+        Booking_pickup_label: “Wurin ɗauka”,
+        Booking_destination_label: “Manufa”,
+        Booking_button: “Yi Ajiyar Mota”,
+        Booking_wallet_button: “Walel na”,
+        Ride_title: “Motarka”,
+        Ride_status_waiting: “Ana jiran tabbatarwar direba...”,
+        Ride_status_ongoing: “Tafiya tana gudana”,
+        Sos_button: “SOS”,
+        Ride_end_button: “Ƙare Tafiya”,
+        Wallet_title: “Walel”,
+        Wallet_topup_button: “Cika Kuɗi”,
+        Wallet_pay_button: “Biya don Tafiya”,
+        Wallet_back_button: “Komawa Ajiyar Mota”,
+        Dispatch_title: “Ofishin Jigilar Kaya”,
+        Dispatch_info: “Sarrafa jigilar kaya da isarwa anan.”,
+        Dispatch_goods_label: “Bayani game da Kaya”,
+        Dispatch_recipient_label: “Sunan Mai Karɓa”,
+        Dispatch_vehicle_label: “Zaɓi Mota”,
+        Dispatch_vehicle_select: “Zaɓi mota”,
+        Dispatch_send_button: “Aika Kaya”,
+        Dispatch_back_button: “Komawa Shiga”,
+      }
+    };
+
+    // Application State & Variables
+    Let currentLang = ‘en’; // default English
+    Let currentUser = null;
+    Let currentUserType = null;
+    Let currentRide = null; // {vehicle, pickup, destination, status}
+    Let walletBalance = 0.00;
+    Let selectedVehicle = null;
+    Let rideTimer = null;
+
+    // DOM Elements
+    Const langSwitchBtn = document.getElementById(‘lang-switch’);
+    Const sections = {
+      Login: document.getElementById(‘login-screen’),
+      Booking: document.getElementById(‘booking-screen’),
+      Ride: document.getElementById(‘ride-screen’),
+      Wallet: document.getElementById(‘wallet-screen’),
+      Dispatch: document.getElementById(‘dispatch-screen’),
+    };
+    Const navButtons = {
+      Book: document.getElementById(‘nav-book’),
+      Wallet: document.getElementById(‘nav-wallet’),
+      Ride: document.getElementById(‘nav-ride’),
+    };
+    Const loginBtn = document.getElementById(‘login-btn’);
+    Const userTypeSelect = document.getElementById(‘user-type’);
+    Const usernameInput = document.getElementById(‘username’);
+    Const passwordInput = document.getElementById(‘password’);
+    Const loginAlert = document.getElementById(‘login-alert’);
+
+    Const vehicleCards = [...document.querySelectorAll(‘.vehicle-card’)];
+    Const pickupInput = document.getElementById(‘pickup’);
+    Const destinationInput = document.getElementById(‘destination’);
+    Const bookRideBtn = document.getElementById(‘book-ride-btn’);
+    Const rideStatusDiv = document.getElementById(‘ride-status’);
+    Const sosButton = document.getElementById(‘sos-button’);
+    Const endRideBtn = document.getElementById(‘end-ride-btn’);
+    Const mapDiv = document.getElementById(‘map’);
+
+    Const goWalletBtn = document.getElementById(‘go-wallet-btn’);
+    Const walletBalanceDiv = document.getElementById(‘wallet-balance’);
+    Const walletTopupBtn = document.getElementById(‘wallet-topup-btn’);
+    Const walletPayBtn = document.getElementById(‘wallet-pay-btn’);
+    Const walletBackBtn = document.getElementById(‘wallet-back-btn’);
+
+    // Dispatch elements
+    Const goodsDescInput = document.getElementById(‘goods-desc’);
+    Const recipientInput = document.getElementById(‘recipient’);
+    Const deliveryVehicleSelect = document.getElementById(‘delivery-vehicle’);
+    Const dispatchSendBtn = document.getElementById(‘dispatch-send-btn’);
+    Const dispatchResultDiv = document.getElementById(‘dispatch-result’);
+    Const dispatchBackBtn = document.getElementById(‘dispatch-back-btn’);
+
+    // Modal elements
+    Const modal = document.getElementById(‘modal’);
+    Const modalTitle = document.getElementById(‘modal-title’);
+    Const modalMessage = document.getElementById(‘modal-message’);
+    Const modalCloseBtn = modal.querySelector(‘.close-btn’);
+
+    // Accessibility helper: trap focus in modal
+    Function trapFocus(element) {
+      Const focusableEls = element.querySelectorAll(‘a[href], button, textarea, input, select, [tabindex]:not([tabindex=”-1”])’);
+      If (!focusableEls.length) return;
+      Let firstFocusableEl = focusableEls[0];
+      Let lastFocusableEl = focusableEls[focusableEls.length -1];
+      Element.addEventListener(‘keydown’, function(e) {
+        Let isTabPressed = (e.key === ‘Tab’ || e.keyCode === 9);
+        If (!isTabPressed) return;
+        If (e.shiftKey) {
+          If (document.activeElement === firstFocusableEl) {
+            e.preventDefault();
+            lastFocusableEl.focus();
+          }
+        } else {
+          If (document.activeElement === lastFocusableEl) {
+            e.preventDefault();
+            firstFocusableEl.focus();
+          }
+        }
+      });
+    }
+
+    // Show modal helper
+    Function showModal(title, message) {
+      modalTitle.textContent = title;
+      modalMessage.textContent = message;
+      modal.classList.add(‘active’);
+      modal.focus();
+      trapFocus(modal);
+    }
+    // Hide modal helper
+    Function hideModal() {
+      Modal.classList.remove(‘active’);
+    }
+    modalCloseBtn.addEventListener(‘click’, () => {
+      hideModal();
+    });
+    Modal.addEventListener(‘click’, e => {
+      If (e.target === modal) hideModal();
+    });
+    Document.addEventListener(‘keydown’, e => {
+      If (e.key === “Escape” && modal.classList.contains(‘active’)) {
+        hideModal();
+      }
+    });
+
+    // Localization function
+    Function translatePage() {
+      Document.querySelectorAll(‘[data-i18n]’).forEach(el => {
+        Let key = el.getAttribute(‘data-i18n’);
+        If (i18nStrings[currentLang] && i18nStrings[currentLang][key]) {
+          El.textContent = i18nStrings[currentLang][key];
+        }
+      });
+      // Set placeholders in inputs
+      If (currentLang === ‘ha’) {
+        pickupInput.placeholder = ‘Shigar da wurin ɗauka’;
+        destinationInput.placeholder = ‘Shigar da wurin da za a kai’;
+        usernameInput.placeholder = ‘misali: Aliyu’;
+        passwordInput.placeholder = ‘••••••••’;
+        goodsDescInput.placeholder = ‘Bayani akan kaya’;
+        recipientInput.placeholder = ‘Sunan mai karba’;
+      } else {
+        pickupInput.placeholder = ‘Enter pickup location’;
+        destinationInput.placeholder = ‘Enter destination’;
+        usernameInput.placeholder = ‘e.g. JohnDoe’;
+        passwordInput.placeholder = ‘••••••••’;
+        goodsDescInput.placeholder = ‘Description of goods’;
+        recipientInput.placeholder = ‘Recipient name’;
+      }
+    }
+
+    // Toggle language
+    langSwitchBtn.addEventListener(‘click’, () => {
+      currentLang = currentLang === ‘en’ ? ‘ha’ : ‘en’;
+      langSwitchBtn.textContent = currentLang === ‘en’ ? ‘HA’ : ‘EN’;
+      translatePage();
+    });
+
+    // Disable/Enable login button based on input validation
+    Function validateLoginForm() {
+      If (
+        userTypeSelect.value &&
+        usernameInput.value.trim().length >= 3 &&
+        passwordInput.value.trim().length >= 4
+      ) {
+        loginBtn.disabled = false;
+      } else {
+        loginBtn.disabled = true;
+      }
+    }
+    userTypeSelect.addEventListener(‘change’, validateLoginForm);
+    usernameInput.addEventListener(‘input’, validateLoginForm);
+    passwordInput.addEventListener(‘input’, validateLoginForm);
+
+    // Show only one section
+    Function showSection(sectionKey) {
+      Object.keys(sections).forEach(key => {
+        If (key === sectionKey) sections[key].classList.add(‘active’);
+        Else sections[key].classList.remove(‘active’);
+      });
+      // Reset nav buttons active state
+      Object.values(navButtons).forEach(btn => btn.classList.remove(‘active’));
+      // Adjust nav based on visible screen
+      If (sectionKey === ‘booking’) navButtons.book.classList.add(‘active’);
+      If (sectionKey === ‘wallet’) navButtons.wallet.classList.add(‘active’);
+      If (sectionKey === ‘ride’) navButtons.ride.classList.add(‘active’);
+
+      // Hide nav for login and dispatch (office)
+      If (sectionKey === ‘login’ || sectionKey === ‘dispatch’) {
+        Document.querySelector(‘nav’).style.display = ‘none’;
+      } else {
+        Document.querySelector(‘nav’).style.display = ‘flex’;
+      }
+    }
+
+    // Login logic (mock)
+    loginBtn.addEventListener(‘click’, () => {
+      loginAlert.style.display = ‘none’;
+      const userType = userTypeSelect.value;
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+      // Simple mock check: password must be “password”, else fail
+      If (password !== “password”) {
+        loginAlert.textContent = currentLang === ‘en’ ?
+          “Invalid password. Hint: Try ‘password’.” :
+          “Kalmar sirri ba daidai ba ce. Shawara: Gwada ‘password’.”;
+        loginAlert.style.display = ‘block’;
+        return;
+      }
+      // Save user info in localStorage for persistence simulation
+      currentUser = username;
+      currentUserType = userType;
+      localStorage.setItem(‘nm_user’, currentUser);
+      localStorage.setItem(‘nm_usertype’, currentUserType);
+      loginAlert.style.display = ‘none’;
+
+      if (userType === ‘passenger’ || userType === ‘driver’) {
+        loadWallet();
+        showSection(‘booking’);
+      } else if (userType === ‘office’) {
+        showSection(‘dispatch’);
+      }
+    });
+
+    // Vehicle selection logic
+    vehicleCards.forEach(card => {
+      card.addEventListener(‘click’, () => {
+        selectVehicle(card.dataset.vehicle);
+      });
+      Card.addEventListener(‘keydown’, e => {
+        If (e.key === ‘Enter’ || e.key === ‘ ‘) {
+          e.preventDefault();
+          selectVehicle(e.currentTarget.dataset.vehicle);
+        }
+      });
+    });
+    Function selectVehicle(vehicle) {
+      selectedVehicle = vehicle;
+      vehicleCards.forEach(card => {
+        if (card.dataset.vehicle === vehicle) {
+          card.classList.add(‘selected’);
+          card.setAttribute(‘aria-checked’, ‘true’);
+        } else {
+          Card.classList.remove(‘selected’);
+          Card.setAttribute(‘aria-checked’, ‘false’);
+        }
+      });
+      validateBookingForm();
+    }
+
+    // Validate booking form to enable/disable book ride button
+    Function validateBookingForm() {
+      If (
+        selectedVehicle &&
+        pickupInput.value.trim().length > 0 &&
+        destinationInput.value.trim().length > 0
+      ) {
+        bookRideBtn.disabled = false;
+      } else {
+        bookRideBtn.disabled = true;
+      }
+    }
+    pickupInput.addEventListener(‘input’, validateBookingForm);
+    destinationInput.addEventListener(‘input’, validateBookingForm);
+
+    // Booking ride logic
+    bookRideBtn.addEventListener(‘click’, () => {
+      // Save current ride info
+      currentRide = {
+        id: ‘ride-‘ + Date.now(),
+        vehicle: selectedVehicle,
+        pickup: pickupInput.value.trim(),
+        destination: destinationInput.value.trim(),
+        status: ‘waiting’, // waiting, ongoing, completed
+        startTime: null,
+        endTime: null,
+      };
+      localStorage.setItem(‘nm_currentRide’, JSON.stringify(currentRide));
+      showRideScreen();
+    });
+
+    // Show ride screen and start simulation
+    Function showRideScreen() {
+      showSection(‘ride’);
+      updateRideStatus(currentRide.status);
+
+      // Simulate map marker movement with basic progress bar in map
+      mapDiv.innerHTML = ‘<div id=”ride-progress” style=”background:#4a90e2; height:12px; border-radius:6px; width:0%; transition: width 1s ease;”></div>’;
+      const progressBar = document.getElementById(‘ride-progress’);
+      let progress = 0;
+
+      if (rideTimer) clearInterval(rideTimer);
+
+      // After short wait, confirm driver
+      setTimeout(() => {
+        currentRide.status = ‘ongoing’;
+        currentRide.startTime = Date.now();
+        localStorage.setItem(‘nm_currentRide’, JSON.stringify(currentRide));
+        updateRideStatus(‘ongoing’);
+      }, 4000);
+
+      // Animate progress bar as ride progresses
+      rideTimer = setInterval(() => {
+        if (progress >= 100) {
+          clearInterval(rideTimer);
+          currentRide.status = ‘completed’;
+          currentRide.endTime = Date.now();
+          localStorage.setItem(‘nm_currentRide’, JSON.stringify(currentRide));
+          showModal(currentLang === ‘en’ ? “Ride Completed” : “Tafiya Ta Ƙare”, currentLang === ‘en’ ? “Thank you for choosing NaijaMove!” : “Mun gode da yin amfani da NaijaMove!”);
+          endRide();
+          return;
+        }
+        If (currentRide.status === ‘ongoing’) {
+          Progress += 5 + Math.random()*5;
+          If (progress > 100) progress = 100;
+          progressBar.style.width = progress + ‘%’;
+        }
+      }, 2000);
+    }
+    Function updateRideStatus(status) {
+      If (status === ‘waiting’) {
+        rideStatusDiv.textContent = currentLang === ‘en’ ? “Waiting for driver confirmation...” : “Ana jiran tabbatarwar direba...”;
+      } else if (status === ‘ongoing’) {
+        rideStatusDiv.textContent = currentLang === ‘en’ ? “Ride ongoing” : “Tafiya tana gudana”;
+      } else if (status === ‘completed’) {
+        rideStatusDiv.textContent = currentLang === ‘en’ ? “Ride completed” : “Tafiya ta ƙare”;
+      }
+    }
+
+    // SOS button logic
+    sosButton.addEventListener(‘click’, () => {
+      showModal(
+        currentLang === ‘en’ ? “SOS Alert Sent” : “An Aika SOS”,
+        currentLang === ‘en’ ? “Local security networks have been notified. Help is on the way.” : “An sanar da cibiyoyin tsaro na gida. Taimako na kan hanya.”
+      );
+    });
+
+    // End ride manually
+    endRideBtn.addEventListener(‘click’, () => {
+      showModal(
+        currentLang === ‘en’ ? “Ride Ended” : “Tafiya Ta Ƙare”,
+        currentLang === ‘en’ ? “You ended the ride early.” : “Ka ƙare tafiyar da wuri.”
+      );
+      endRide();
+    });
+
+    Function endRide() {
+      currentRide = null;
+      localStorage.removeItem(‘nm_currentRide’);
+      showSection(‘booking’);
+      resetBookingForm();
+    }
+
+    Function resetBookingForm() {
+      selectedVehicle = null;
+      vehicleCards.forEach(card => {
+        card.classList.remove(‘selected’);
+        card.setAttribute(‘aria-checked’, ‘false’);
+      });
+      pickupInput.value = ‘’;
+      destinationInput.value = ‘’;
+      bookRideBtn.disabled = true;
+    }
+
+    // Navigation buttons logic
+    navButtons.book.addEventListener(‘click’, () => {
+      if (currentUserType === ‘passenger’ || currentUserType === ‘driver’) {
+        showSection(‘booking’);
+      }
+    });
+    navButtons.wallet.addEventListener(‘click’, () => {
+      if (currentUserType === ‘passenger’ || currentUserType === ‘driver’) {
+        showSection(‘wallet’);
+        updateWalletUI();
+      }
+    });
+    navButtons.ride.addEventListener(‘click’, () => {
+      if (currentRide) {
+        showSection(‘ride’);
+      } else {
+        showModal(currentLang === ‘en’ ? “No Active Ride” : “Babu Tafiyar”);
+      }
+    });
+
+    // Wallet logic
+    Function loadWallet() {
+      walletBalance = parseFloat(localStorage.getItem(‘nm_wallet_balance’) || “0”);
+      updateWalletUI();
+    }
+    Function updateWalletUI() {
+      walletBalanceDiv.textContent = `₦${walletBalance.toFixed(2)}`;
+    }
+
+    walletTopupBtn.addEventListener(‘click’, () => {
+      let topupAmount = prompt(currentLang === ‘en’ ? ‘Enter top-up amount (₦):’ : ‘Shigar da adadin cika kuɗi (₦):’, ‘1000’);
+      if (topupAmount && !isNaN(topupAmount) && Number(topupAmount) > 0) {
+        walletBalance += Number(topupAmount);
+        localStorage.setItem(‘nm_wallet_balance’, walletBalance.toFixed(2));
+        updateWalletUI();
+        showModal(
+          currentLang === ‘en’ ? ‘Top-up Successful’ : ‘Cika Kuɗi Ya Yi Nasara’,
+          currentLang === ‘en’ ? `Your wallet has been credited with ₦${Number(topupAmount).toFixed(2)}.` : `An ƙara ₦${Number(topupAmount).toFixed(2)} a walel ɗinka.`
+        );
+      } else {
+        showModal(currentLang === ‘en’ ? ‘Invalid amount entered.’ : ‘Adadin da aka shigar bai dace ba.’);
+      }
+    });
+
+    walletPayBtn.addEventListener(‘click’, () => {
+      if (!currentRide) {
+        showModal(currentLang === ‘en’ ? “No Active Ride” : “Babu Tafiyar”);
+        return;
+      }
+      Const fare = calculateFare(currentRide.vehicle, currentRide.pickup, currentRide.destination);
+      If (walletBalance >= fare) {
+        walletBalance -= fare;
+        localStorage.setItem(‘nm_wallet_balance’, walletBalance.toFixed(2));
+        updateWalletUI();
+        showModal(
+          currentLang === ‘en’ ? ‘Payment Successful’ : ‘Biya Ya Yi Nasara’,
+          currentLang === ‘en’ ? `You have paid ₦${fare.toFixed(2)} for your ride.` : `Ka biya ₦${fare.toFixed(2)} don tafiyar ka.`
+        );
+      } else {
+        showModal(
+          currentLang === ‘en’ ? “Insufficient Balance” : “Rashin Kuɗi a Walel”,
+          currentLang === ‘en’ ? “Please top up your wallet to pay for the ride.” : “Da fatan ka cika walel ɗinka don biyan tafiyar.”
+        );
+      }
+    });
+    walletBackBtn.addEventListener(‘click’, () => {
+      showSection(‘booking’);
+    });
+
+    // Fare calculator (mock logic)
+    Function calculateFare(vehicle, pickup, destination) {
+      // For simplicity, use fixed prices per vehicle type
+      // Vehicle base fare + random distance between 2-10km * rate per km
+      Const baseFare = {
+        Car: 300,
+        Tricycle: 150,
+        Bike: 100,
+      };
+      Const perKmRate = {
+        Car: 100,
+        Tricycle: 80,
+        Bike: 60,
+      };
+      Let distanceKm = 4 + Math.random() * 6; // 4-10 km randomly
+      Return baseFare[vehicle] + distanceKm * perKmRate[vehicle];
+    }
+
+    // Go to wallet button from booking
+    goWalletBtn.addEventListener(‘click’, () => {
+      showSection(‘wallet’);
+      updateWalletUI();
+    });
+
+    // Dispatch screen (office staff)
+    dispatchSendBtn.addEventListener(‘click’, () => {
+      const goods = goodsDescInput.value.trim();
+      const recipient = recipientInput.value.trim();
+      const vehicle = deliveryVehicleSelect.value;
+      if (!goods || !recipient || !vehicle) {
+        showModal(currentLang === ‘en’ ? “Please fill all fields.” : “Da fatan a cika dukkan filayen.”);
+        return;
+      }
+      // Simulate dispatch logic: store data to localStorage as mock db
+      Let dispatches = JSON.parse(localStorage.getItem(‘nm_dispatches’) || ‘[]’);
+      Const newDispatch = {
+        Id: ‘disp-‘ + Date.now(),
+        Goods,
+        Recipient,
+        Vehicle,
+        Timestamp: Date.now(),
+      };
+      Dispatches.push(newDispatch);
+      localStorage.setItem(‘nm_dispatches’, JSON.stringify(dispatches));
+      dispatchResultDiv.style.display = ‘block’;
+      dispatchResultDiv.textContent = currentLang === ‘en’ ? “Goods dispatched successfully!” : “An aika kayan cikin nasara!”;
+      // Clear inputs
+      goodsDescInput.value = ‘’;
+      recipientInput.value = ‘’;
+      deliveryVehicleSelect.value = ‘’;
+    });
+    dispatchBackBtn.addEventListener(‘click’, () => {
+      // Logout office user reset
+      currentUser = null;
+      currentUserType = null;
+      localStorage.removeItem(‘nm_user’);
+      localStorage.removeItem(‘nm_usertype’);
+      showSection(‘login’);
+    });
+
+    // On load: set language, restore login state if any
+    Function initializeApp() {
+      // Detect browser language for initial setting
+      Let browserLang = navigator.language || navigator.userLanguage;
+      If (browserLang.startsWith(‘ha’)) currentLang = ‘ha’;
+      langSwitchBtn.textContent = currentLang === ‘en’ ? ‘HA’ : ‘EN’;
+
+      translatePage();
+
+      // Restore user login status (mock)
+      Const savedUser = localStorage.getItem(‘nm_user’);
+      Const savedUserType = localStorage.getItem(‘nm_usertype’);
+      If (savedUser && savedUserType) {
+        currentUser = savedUser;
+        currentUserType = savedUserType;
+        if (currentUserType === ‘passenger’ || currentUserType === ‘driver’) {
+          loadWallet();
+          showSection(‘booking’);
+        } else if (currentUserType === ‘office’) {
+          showSection(‘dispatch’);
+        } else {
+          showSection(‘login’);
+        }
+        // Restore current ride if any
+        Const rideStr = localStorage.getItem(‘nm_currentRide’);
+        If (rideStr) currentRide = JSON.parse(rideStr);
+      } else {
+        showSection(‘login’);
+      }
+    }
+    initializeApp();
+  })();
+</script>
+
+</body>
+</html>
+
+
